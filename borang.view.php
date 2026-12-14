@@ -17,7 +17,7 @@
 
 <div class="container mt-5 mb-5">
 
-    <!-- TOP BUTTONS -->
+    <!-- 3 BUTTONS -->
 
     <div class="d-flex justify-content-end gap-2 mb-4">
 
@@ -39,26 +39,22 @@
     </div>
 
 
-    <!-- COOKIES INFORMATION -->
+    <!-- COOKIES STATUS -->
 
     <?php if ($view == 'cookies'): ?>
 
         <div class="alert alert-info">
 
-            <h4>Maklumat Cookies</h4>
+            <h5>Maklumat Cookies</h5>
 
             <p>
                 Status:
-                <strong>
-                    <?= htmlspecialchars($cookieStatus) ?>
-                </strong>
+                <strong><?= htmlspecialchars($cookieStatus) ?></strong>
             </p>
 
             <p>
                 Tarikh dan Masa Tamat:
-                <strong>
-                    <?= htmlspecialchars($cookieExpiry) ?>
-                </strong>
+                <strong><?= htmlspecialchars($cookieExpiry) ?></strong>
             </p>
 
         </div>
@@ -66,7 +62,7 @@
     <?php endif; ?>
 
 
-    <!-- MYSQL APPLICANT LIST -->
+    <!-- MYSQL TABLE -->
 
     <?php if ($view == 'mysql' && !$editMode): ?>
 
@@ -74,81 +70,77 @@
             SENARAI PEMOHON PELEKAT KENDERAAN
         </h2>
 
-        <div class="table-responsive">
+        <table class="table table-bordered table-striped">
 
-            <table class="table table-bordered table-striped">
+            <thead class="table-dark">
 
-                <thead class="table-dark">
+                <tr>
+                    <th>Bil.</th>
+                    <th>Nama Pemohon</th>
+                    <th>No. Pendaftaran</th>
+                    <th>Kelas</th>
+                    <th>No. Telefon</th>
+                    <th>Tindakan</th>
+                </tr>
 
-                    <tr>
-                        <th>Bil.</th>
-                        <th>Nama Pemohon</th>
-                        <th>No. Pendaftaran</th>
-                        <th>Kelas</th>
-                        <th>No. Telefon</th>
-                        <th>Tindakan</th>
-                    </tr>
+            </thead>
 
-                </thead>
+            <tbody>
 
-                <tbody>
+                <?php if (!empty($applicants)): ?>
 
-                    <?php if (!empty($applicants)): ?>
+                    <?php $bil = 1; ?>
 
-                        <?php $bil = 1; ?>
-
-                        <?php foreach ($applicants as $applicant): ?>
-
-                            <tr>
-
-                                <td><?= $bil++ ?></td>
-
-                                <td>
-                                    <?= htmlspecialchars($applicant['nama']) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($applicant['no_pendaftaran']) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($applicant['kelas']) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($applicant['no_telefon']) ?>
-                                </td>
-
-                                <td>
-
-                                    <a href="index.php?edit=<?= (int)$applicant['id'] ?>"
-                                       class="btn btn-primary btn-sm">
-                                        Edit
-                                    </a>
-
-                                </td>
-
-                            </tr>
-
-                        <?php endforeach; ?>
-
-                    <?php else: ?>
+                    <?php foreach ($applicants as $applicant): ?>
 
                         <tr>
 
-                            <td colspan="6" class="text-center">
-                                Tiada rekod permohonan.
+                            <td><?= $bil++ ?></td>
+
+                            <td>
+                                <?= htmlspecialchars($applicant['nama']) ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($applicant['no_pendaftaran']) ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($applicant['kelas']) ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($applicant['no_telefon']) ?>
+                            </td>
+
+                            <td>
+
+                                <a href="index.php?edit=<?= (int)$applicant['id'] ?>"
+                                   class="btn btn-primary btn-sm">
+                                    Edit
+                                </a>
+
                             </td>
 
                         </tr>
 
-                    <?php endif; ?>
+                    <?php endforeach; ?>
 
-                </tbody>
+                <?php else: ?>
 
-            </table>
+                    <tr>
 
-        </div>
+                        <td colspan="6" class="text-center">
+                            Tiada rekod pemohon.
+                        </td>
+
+                    </tr>
+
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
 
     <?php endif; ?>
 
@@ -161,22 +153,11 @@
             BORANG PERMOHONAN PELEKAT KENDERAAN
         </h2>
 
-
-        <?php if ($editMode): ?>
-
-            <div class="alert alert-warning">
-                Anda sedang mengemaskinikan maklumat pemohon.
-            </div>
-
-        <?php endif; ?>
-
-
         <form action="proses.php" method="POST">
 
             <input type="hidden"
                    name="id"
                    value="<?= (int)$editId ?>">
-
 
             <!-- NAMA -->
 
@@ -196,7 +177,7 @@
             </div>
 
 
-            <!-- IC -->
+            <!-- NO KP -->
 
             <div class="mb-3">
 
@@ -214,7 +195,7 @@
             </div>
 
 
-            <!-- STUDENT REGISTRATION -->
+            <!-- NO PENDAFTARAN -->
 
             <div class="mb-3">
 
@@ -232,7 +213,7 @@
             </div>
 
 
-            <!-- CLASS -->
+            <!-- KELAS -->
 
             <div class="mb-3">
 
@@ -268,7 +249,7 @@
             </div>
 
 
-            <!-- PHONE -->
+            <!-- TELEFON -->
 
             <div class="mb-3">
 
@@ -286,7 +267,7 @@
             </div>
 
 
-            <!-- VEHICLE TYPE -->
+            <!-- JENIS KENDERAAN -->
 
             <div class="mb-3">
 
@@ -315,7 +296,7 @@
             </div>
 
 
-            <!-- VEHICLE REGISTRATION -->
+            <!-- NO PENDAFTARAN KENDERAAN -->
 
             <div class="mb-3">
 
@@ -351,7 +332,7 @@
             </div>
 
 
-            <!-- COLOUR -->
+            <!-- WARNA -->
 
             <div class="mb-3">
 
@@ -369,7 +350,7 @@
             </div>
 
 
-            <!-- APPLICATION REASON -->
+            <!-- SEBAB -->
 
             <div class="mb-3">
 
@@ -386,7 +367,7 @@
             </div>
 
 
-            <!-- SUBMIT / UPDATE BUTTON -->
+            <!-- SUBMIT / UPDATE -->
 
             <button type="submit" class="btn btn-primary">
 

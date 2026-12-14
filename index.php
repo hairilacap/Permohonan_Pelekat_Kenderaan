@@ -1,14 +1,12 @@
 <?php
 session_start();
 
-// DATABASE CONNECTION
 $conn = new mysqli("localhost", "root", "", "db_pelekat_kenderaan");
 
 if ($conn->connect_error) {
     die("Database connection failed: " . $conn->connect_error);
 }
 
-// INITIALIZE VARIABLES
 $view = $_GET['view'] ?? '';
 $data = [];
 $errors = [];
@@ -33,22 +31,25 @@ elseif ($view == 'cookies') {
 
     if (isset($_COOKIE['permohonan_pelekat'])) {
 
-        $data = json_decode($_COOKIE['permohonan_pelekat'], true) ?? [];
+        $data = json_decode(
+            $_COOKIE['permohonan_pelekat'],
+            true
+        ) ?? [];
 
         if ($expiry != '') {
 
-            $cookieExpiry = date("d/m/Y h:i:s A", (int)$expiry);
+            $cookieExpiry = date(
+                "d/m/Y h:i:s A",
+                (int)$expiry
+            );
 
-            if (time() < (int)$expiry) {
-                $cookieStatus = "Aktif";
-            } else {
-                $cookieStatus = "Tamat Tempoh";
-            }
+            $cookieStatus = time() < (int)$expiry
+                ? "Aktif"
+                : "Tamat Tempoh";
 
         } else {
 
-            $cookieStatus = "Tempoh belum direkodkan";
-            $cookieExpiry = "Sila hantar semula borang.";
+            $cookieStatus = "Tempoh tidak direkodkan";
 
         }
 
@@ -56,27 +57,24 @@ elseif ($view == 'cookies') {
 
         if ($expiry != '') {
 
-            $cookieExpiry = date("d/m/Y h:i:s A", (int)$expiry);
+            $cookieExpiry = date(
+                "d/m/Y h:i:s A",
+                (int)$expiry
+            );
 
-            if (time() >= (int)$expiry) {
-                $cookieStatus = "Tamat Tempoh";
-            } else {
-                $cookieStatus = "Data Cookies tidak dijumpai";
-            }
-
-        } else {
-
-            $cookieStatus = "Tiada data Cookies";
-            $cookieExpiry = "Tidak tersedia";
+            $cookieStatus = time() >= (int)$expiry
+                ? "Tamat Tempoh"
+                : "Data Cookies tidak dijumpai";
 
         }
     }
 }
 
-// MYSQL - DISPLAY ALL APPLICANTS
+// MYSQL - PAPAR SENARAI PEMOHON
 elseif ($view == 'mysql') {
 
     $sql = "SELECT * FROM permohonan_pelekat ORDER BY id DESC";
+
     $result = $conn->query($sql);
 
     if ($result) {
@@ -88,16 +86,16 @@ elseif ($view == 'mysql') {
     }
 }
 
-// EDIT EXISTING RECORD
+// EDIT REKOD
 if (isset($_GET['edit'])) {
 
-    $id = (int)$_GET['edit'];
+    $editId = (int)$_GET['edit'];
 
     $stmt = $conn->prepare(
         "SELECT * FROM permohonan_pelekat WHERE id = ?"
     );
 
-    $stmt->bind_param("i", $id);
+    $stmt->bind_param("i", $editId);
     $stmt->execute();
 
     $result = $stmt->get_result();
@@ -106,46 +104,44 @@ if (isset($_GET['edit'])) {
 
         $data = $result->fetch_assoc();
         $editMode = true;
-        $editId = $id;
 
     }
 
     $stmt->close();
 }
 
-// GET VALIDATION ERRORS
+// ERROR VALIDATION
 if (isset($_SESSION['errors'])) {
 
     $errors = $_SESSION['errors'];
+
     unset($_SESSION['errors']);
 
 }
 
-// GET PREVIOUS INPUT
+// INPUT LAMA
 if (isset($_SESSION['old_input'])) {
 
     $data = $_SESSION['old_input'];
+
     unset($_SESSION['old_input']);
 
 }
 
-// KEEP EDIT ID IF VALIDATION FAILS
+// KEKALKAN ID SEMASA EDIT JIKA VALIDASI GAGAL
 if (isset($_SESSION['edit_id'])) {
 
     $editId = (int)$_SESSION['edit_id'];
+
     $editMode = true;
 
     unset($_SESSION['edit_id']);
-
-} elseif (!empty($data['id'])) {
-
-    $editId = (int)$data['id'];
 
 }
 
 $conn->close();
 
-// FUNCTION TO DISPLAY INPUT VALUE
+// PAPAR NILAI INPUT
 function value($field, $data)
 {
     return htmlspecialchars(
@@ -155,7 +151,7 @@ function value($field, $data)
     );
 }
 
-// FUNCTION TO DISPLAY ERROR MESSAGE
+// PAPAR ERROR
 function errorMessage($field, $errors)
 {
     if (isset($errors[$field])) {
@@ -169,7 +165,7 @@ function errorMessage($field, $errors)
     return '';
 }
 
-// LOAD INTERFACE
+// PAPAR INTERFACE
 require 'borang.view.php';
 
 ?>
