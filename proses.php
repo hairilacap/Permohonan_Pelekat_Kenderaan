@@ -121,7 +121,19 @@ if ($conn->connect_error) {
 $conn->set_charset('utf8mb4');
 
 // INSERT OR UPDATE
-if ($id > 0) {
+// CHECK EXISTING RECORD
+$result = $conn->query("SELECT id FROM permohonan_pelekat LIMIT 1");
+
+if (!$result) {
+    die("SQL Error: " . $conn->error);
+}
+
+$existing = $result->fetch_assoc();
+
+// IF RECORD EXISTS, UPDATE
+if ($existing) {
+
+    $id = (int)$existing['id'];
 
     $sql = "UPDATE permohonan_pelekat SET
         nama = ?,
@@ -155,6 +167,7 @@ if ($id > 0) {
         $id
     );
 
+// IF NO RECORD, INSERT
 } else {
 
     $sql = "INSERT INTO permohonan_pelekat
