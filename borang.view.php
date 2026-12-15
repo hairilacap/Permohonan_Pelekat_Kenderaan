@@ -4,380 +4,245 @@
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Permohonan Pelekat Kenderaan</title>
+    <title>Borang Permohonan Pelekat Kenderaan</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
 </head>
 
 <body>
 
-<div class="container mt-5 mb-5">
+<div class="container py-4">
 
-    <!-- 3 BUTTONS -->
+    <!-- SESSION, COOKIES AND MYSQL BUTTONS -->
+    <div class="d-flex justify-content-end gap-2 mb-3">
 
-    <div class="d-flex justify-content-end gap-2 mb-4">
-
-        <a href="index.php?view=session"
-           class="btn btn-primary">
+        <a href="index.php?sumber=session"
+           class="btn <?php echo aktif($sumber, 'session'); ?>">
             Session
         </a>
 
-        <a href="index.php?view=cookies"
-           class="btn btn-success">
+        <a href="index.php?sumber=cookies"
+           class="btn <?php echo aktif($sumber, 'cookies'); ?>">
             Cookies
         </a>
 
-        <a href="index.php?view=mysql"
-           class="btn btn-warning">
+        <a href="index.php?sumber=mysql"
+           class="btn <?php echo aktif($sumber, 'mysql'); ?>">
             MySQL
         </a>
 
     </div>
 
+    <!-- FORM TITLE -->
+    <h3 class="mb-4 text-center">
+        Borang Permohonan Pelekat Kenderaan
+    </h3>
 
-    <!-- COOKIES STATUS -->
+    <form action="proses.php" method="post" novalidate>
 
-    <?php if ($view == 'cookies'): ?>
+        <input type="hidden" name="id" value="<?php echo h($editId); ?>">
 
-        <div class="alert alert-info">
+        <!-- STUDENT INFORMATION -->
 
-            <h5>Maklumat Cookies</h5>
+        <div class="mb-3">
 
-            <p>
-                Status:
-                <strong><?= htmlspecialchars($cookieStatus) ?></strong>
-            </p>
+            <label for="nama" class="form-label">
+                Nama Penuh <span class="text-danger">*</span>
+            </label>
 
-            <p>
-                Tarikh dan Masa Tamat:
-                <strong><?= htmlspecialchars($cookieExpiry) ?></strong>
-            </p>
+            <input type="text"
+                   class="form-control<?php echo salah('nama'); ?>"
+                   id="nama"
+                   name="nama"
+                   value="<?php echo h($data['nama']); ?>">
+
+            <?php mesej('nama'); ?>
 
         </div>
 
-    <?php endif; ?>
+        <div class="mb-3">
 
+            <label for="no_kp" class="form-label">
+                Nombor Kad Pengenalan <span class="text-danger">*</span>
+            </label>
 
-    <!-- MYSQL TABLE -->
+            <input type="text"
+                   class="form-control<?php echo salah('no_kp'); ?>"
+                   id="no_kp"
+                   name="no_kp"
+                   value="<?php echo h($data['no_kp']); ?>">
 
-    <?php if ($view == 'mysql' && !$editMode): ?>
+            <?php mesej('no_kp'); ?>
 
-        <h2 class="text-center mb-4">
-            SENARAI PEMOHON PELEKAT KENDERAAN
-        </h2>
+        </div>
 
-        <table class="table table-bordered table-striped">
+        <div class="mb-3">
 
-            <thead class="table-dark">
+            <label for="no_pendaftaran" class="form-label">
+                Nombor Pendaftaran Pelajar <span class="text-danger">*</span>
+            </label>
 
-                <tr>
-                    <th>Bil.</th>
-                    <th>Nama Pemohon</th>
-                    <th>No. Pendaftaran</th>
-                    <th>Kelas</th>
-                    <th>No. Telefon</th>
-                    <th>Tindakan</th>
-                </tr>
+            <input type="text"
+                   class="form-control<?php echo salah('no_pendaftaran'); ?>"
+                   id="no_pendaftaran"
+                   name="no_pendaftaran"
+                   value="<?php echo h($data['no_pendaftaran']); ?>">
 
-            </thead>
+            <?php mesej('no_pendaftaran'); ?>
 
-            <tbody>
+        </div>
 
-                <?php if (!empty($applicants)): ?>
+        <div class="mb-3">
 
-                    <?php $bil = 1; ?>
+            <label for="kelas" class="form-label">
+                Kelas <span class="text-danger">*</span>
+            </label>
 
-                    <?php foreach ($applicants as $applicant): ?>
+            <input type="text"
+                   class="form-control<?php echo salah('kelas'); ?>"
+                   id="kelas"
+                   name="kelas"
+                   value="<?php echo h($data['kelas']); ?>">
 
-                        <tr>
+            <?php mesej('kelas'); ?>
 
-                            <td><?= $bil++ ?></td>
+        </div>
 
-                            <td>
-                                <?= htmlspecialchars($applicant['nama']) ?>
-                            </td>
+        <div class="mb-3">
 
-                            <td>
-                                <?= htmlspecialchars($applicant['no_pendaftaran']) ?>
-                            </td>
+            <label for="email" class="form-label">
+                E-mel <span class="text-danger">*</span>
+            </label>
 
-                            <td>
-                                <?= htmlspecialchars($applicant['kelas']) ?>
-                            </td>
+            <input type="text"
+                   class="form-control<?php echo salah('email'); ?>"
+                   id="email"
+                   name="email"
+                   value="<?php echo h($data['email']); ?>">
 
-                            <td>
-                                <?= htmlspecialchars($applicant['no_telefon']) ?>
-                            </td>
+            <?php mesej('email'); ?>
 
-                            <td>
+        </div>
 
-                                <a href="index.php?edit=<?= (int)$applicant['id'] ?>"
-                                   class="btn btn-primary btn-sm">
-                                    Edit
-                                </a>
+        <div class="mb-3">
 
-                            </td>
+            <label for="no_telefon" class="form-label">
+                Nombor Telefon <span class="text-danger">*</span>
+            </label>
 
-                        </tr>
+            <input type="text"
+                   class="form-control<?php echo salah('no_telefon'); ?>"
+                   id="no_telefon"
+                   name="no_telefon"
+                   value="<?php echo h($data['no_telefon']); ?>">
 
-                    <?php endforeach; ?>
+            <?php mesej('no_telefon'); ?>
 
-                <?php else: ?>
+        </div>
 
-                    <tr>
+        <hr>
 
-                        <td colspan="6" class="text-center">
-                            Tiada rekod pemohon.
-                        </td>
+        <!-- VEHICLE INFORMATION -->
 
-                    </tr>
+        <div class="mb-3">
 
-                <?php endif; ?>
+            <label for="jenis_kenderaan" class="form-label">
+                Jenis Kenderaan <span class="text-danger">*</span>
+            </label>
 
-            </tbody>
+            <select class="form-select<?php echo salah('jenis_kenderaan'); ?>"
+                    id="jenis_kenderaan"
+                    name="jenis_kenderaan">
 
-        </table>
+                <option value="">-- Pilih Jenis Kenderaan --</option>
 
-    <?php endif; ?>
+                <option value="Motosikal"
+                    <?php echo ($data['jenis_kenderaan'] == 'Motosikal') ? 'selected' : ''; ?>>
+                    Motosikal
+                </option>
 
+                <option value="Kereta"
+                    <?php echo ($data['jenis_kenderaan'] == 'Kereta') ? 'selected' : ''; ?>>
+                    Kereta
+                </option>
 
-    <!-- APPLICATION FORM -->
+            </select>
 
-    <?php if ($view != 'mysql' || $editMode): ?>
+            <?php mesej('jenis_kenderaan'); ?>
 
-        <h2 class="text-center mb-4">
-            BORANG PERMOHONAN PELEKAT KENDERAAN
-        </h2>
+        </div>
 
-        <form action="proses.php" method="POST">
+        <div class="mb-3">
 
-            <input type="hidden"
-                   name="id"
-                   value="<?= (int)$editId ?>">
+            <label for="no_pendaftaran_kenderaan" class="form-label">
+                Nombor Pendaftaran Kenderaan <span class="text-danger">*</span>
+            </label>
 
-            <!-- NAMA -->
+            <input type="text"
+                   class="form-control<?php echo salah('no_pendaftaran_kenderaan'); ?>"
+                   id="no_pendaftaran_kenderaan"
+                   name="no_pendaftaran_kenderaan"
+                   value="<?php echo h($data['no_pendaftaran_kenderaan']); ?>">
 
-            <div class="mb-3">
+            <?php mesej('no_pendaftaran_kenderaan'); ?>
 
-                <label class="form-label">
-                    Nama Penuh <span class="text-danger">*</span>
-                </label>
+        </div>
 
-                <input type="text"
-                       name="nama"
-                       class="form-control"
-                       value="<?= value('nama', $data) ?>">
+        <div class="mb-3">
 
-                <?= errorMessage('nama', $errors) ?>
+            <label for="model_kenderaan" class="form-label">
+                Model Kenderaan <span class="text-danger">*</span>
+            </label>
 
-            </div>
+            <input type="text"
+                   class="form-control<?php echo salah('model_kenderaan'); ?>"
+                   id="model_kenderaan"
+                   name="model_kenderaan"
+                   value="<?php echo h($data['model_kenderaan']); ?>">
 
+            <?php mesej('model_kenderaan'); ?>
 
-            <!-- NO KP -->
+        </div>
 
-            <div class="mb-3">
+        <div class="mb-3">
 
-                <label class="form-label">
-                    Nombor Kad Pengenalan <span class="text-danger">*</span>
-                </label>
+            <label for="warna_kenderaan" class="form-label">
+                Warna Kenderaan <span class="text-danger">*</span>
+            </label>
 
-                <input type="text"
-                       name="no_kp"
-                       class="form-control"
-                       value="<?= value('no_kp', $data) ?>">
+            <input type="text"
+                   class="form-control<?php echo salah('warna_kenderaan'); ?>"
+                   id="warna_kenderaan"
+                   name="warna_kenderaan"
+                   value="<?php echo h($data['warna_kenderaan']); ?>">
 
-                <?= errorMessage('no_kp', $errors) ?>
+            <?php mesej('warna_kenderaan'); ?>
 
-            </div>
+        </div>
 
+        <div class="mb-3">
 
-            <!-- NO PENDAFTARAN -->
+            <label for="sebab_permohonan" class="form-label">
+                Sebab Permohonan <span class="text-danger">*</span>
+            </label>
 
-            <div class="mb-3">
+            <textarea class="form-control<?php echo salah('sebab_permohonan'); ?>"
+                      id="sebab_permohonan"
+                      name="sebab_permohonan"
+                      rows="3"><?php echo h($data['sebab_permohonan']); ?></textarea>
 
-                <label class="form-label">
-                    Nombor Pendaftaran Pelajar <span class="text-danger">*</span>
-                </label>
+            <?php mesej('sebab_permohonan'); ?>
 
-                <input type="text"
-                       name="no_pendaftaran"
-                       class="form-control"
-                       value="<?= value('no_pendaftaran', $data) ?>">
+        </div>
 
-                <?= errorMessage('no_pendaftaran', $errors) ?>
+        <button type="submit" class="btn btn-success">
+            Submit
+        </button>
 
-            </div>
-
-
-            <!-- KELAS -->
-
-            <div class="mb-3">
-
-                <label class="form-label">
-                    Kelas <span class="text-danger">*</span>
-                </label>
-
-                <input type="text"
-                       name="kelas"
-                       class="form-control"
-                       value="<?= value('kelas', $data) ?>">
-
-                <?= errorMessage('kelas', $errors) ?>
-
-            </div>
-
-
-            <!-- EMAIL -->
-
-            <div class="mb-3">
-
-                <label class="form-label">
-                    Emel <span class="text-danger">*</span>
-                </label>
-
-                <input type="text"
-                       name="email"
-                       class="form-control"
-                       value="<?= value('email', $data) ?>">
-
-                <?= errorMessage('email', $errors) ?>
-
-            </div>
-
-
-            <!-- TELEFON -->
-
-            <div class="mb-3">
-
-                <label class="form-label">
-                    Nombor Telefon <span class="text-danger">*</span>
-                </label>
-
-                <input type="text"
-                       name="no_telefon"
-                       class="form-control"
-                       value="<?= value('no_telefon', $data) ?>">
-
-                <?= errorMessage('no_telefon', $errors) ?>
-
-            </div>
-
-
-            <!-- JENIS KENDERAAN -->
-
-            <div class="mb-3">
-
-                <label class="form-label">
-                    Jenis Kenderaan <span class="text-danger">*</span>
-                </label>
-
-                <select name="jenis_kenderaan" class="form-select">
-
-                    <option value="">-- Sila Pilih --</option>
-
-                    <option value="Motosikal"
-                        <?= value('jenis_kenderaan', $data) == 'Motosikal' ? 'selected' : '' ?>>
-                        Motosikal
-                    </option>
-
-                    <option value="Kereta"
-                        <?= value('jenis_kenderaan', $data) == 'Kereta' ? 'selected' : '' ?>>
-                        Kereta
-                    </option>
-
-                </select>
-
-                <?= errorMessage('jenis_kenderaan', $errors) ?>
-
-            </div>
-
-
-            <!-- NO PENDAFTARAN KENDERAAN -->
-
-            <div class="mb-3">
-
-                <label class="form-label">
-                    Nombor Pendaftaran Kenderaan <span class="text-danger">*</span>
-                </label>
-
-                <input type="text"
-                       name="no_pendaftaran_kenderaan"
-                       class="form-control"
-                       value="<?= value('no_pendaftaran_kenderaan', $data) ?>">
-
-                <?= errorMessage('no_pendaftaran_kenderaan', $errors) ?>
-
-            </div>
-
-
-            <!-- MODEL -->
-
-            <div class="mb-3">
-
-                <label class="form-label">
-                    Model Kenderaan <span class="text-danger">*</span>
-                </label>
-
-                <input type="text"
-                       name="model_kenderaan"
-                       class="form-control"
-                       value="<?= value('model_kenderaan', $data) ?>">
-
-                <?= errorMessage('model_kenderaan', $errors) ?>
-
-            </div>
-
-
-            <!-- WARNA -->
-
-            <div class="mb-3">
-
-                <label class="form-label">
-                    Warna Kenderaan <span class="text-danger">*</span>
-                </label>
-
-                <input type="text"
-                       name="warna_kenderaan"
-                       class="form-control"
-                       value="<?= value('warna_kenderaan', $data) ?>">
-
-                <?= errorMessage('warna_kenderaan', $errors) ?>
-
-            </div>
-
-
-            <!-- SEBAB -->
-
-            <div class="mb-3">
-
-                <label class="form-label">
-                    Sebab Permohonan <span class="text-danger">*</span>
-                </label>
-
-                <textarea name="sebab_permohonan"
-                          class="form-control"
-                          rows="3"><?= value('sebab_permohonan', $data) ?></textarea>
-
-                <?= errorMessage('sebab_permohonan', $errors) ?>
-
-            </div>
-
-
-            <!-- SUBMIT / UPDATE -->
-
-            <button type="submit" class="btn btn-primary">
-
-                <?= $editMode ? 'Update' : 'Submit' ?>
-
-            </button>
-
-        </form>
-
-    <?php endif; ?>
+    </form>
 
 </div>
 

@@ -1,119 +1,128 @@
 <?php
 
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 
+// DATABASE CONNECTION
+$db_host = 'localhost';
+$db_user = 'root';
+$db_pass = '';
+$db_nama = 'db_pelekat_kenderaan';
+
+// COOKIE DURATION - 1 MINUTE
+$tempoh_cookie = 60;
+
+// CHECK REQUEST METHOD
 if ($_SERVER['REQUEST_METHOD'] != 'POST') {
-    header("Location: index.php");
-    exit();
+    header('Location: index.php');
+    exit;
 }
 
-$conn = new mysqli("localhost", "root", "", "db_pelekat_kenderaan");
-
-if ($conn->connect_error) {
-    die("Database connection failed: " . $conn->connect_error);
-}
-
-// AMBIL DATA
-$fields = [
-    'nama',
-    'no_kp',
-    'no_pendaftaran',
-    'kelas',
-    'email',
-    'no_telefon',
-    'jenis_kenderaan',
-    'no_pendaftaran_kenderaan',
-    'model_kenderaan',
-    'warna_kenderaan',
-    'sebab_permohonan'
-];
-
-$data = [];
-
-foreach ($fields as $field) {
-    $data[$field] = trim($_POST[$field] ?? '');
-}
+// GET FORM DATA
+$data = array(
+    'nama' => trim($_POST['nama'] ?? ''),
+    'no_kp' => trim($_POST['no_kp'] ?? ''),
+    'no_pendaftaran' => trim($_POST['no_pendaftaran'] ?? ''),
+    'kelas' => trim($_POST['kelas'] ?? ''),
+    'email' => trim($_POST['email'] ?? ''),
+    'no_telefon' => trim($_POST['no_telefon'] ?? ''),
+    'jenis_kenderaan' => trim($_POST['jenis_kenderaan'] ?? ''),
+    'no_pendaftaran_kenderaan' => trim($_POST['no_pendaftaran_kenderaan'] ?? ''),
+    'model_kenderaan' => trim($_POST['model_kenderaan'] ?? ''),
+    'warna_kenderaan' => trim($_POST['warna_kenderaan'] ?? ''),
+    'sebab_permohonan' => trim($_POST['sebab_permohonan'] ?? '')
+);
 
 $id = (int)($_POST['id'] ?? 0);
 
-
-// VALIDASI
-$errors = [];
+// VALIDATION
+$ralat = array();
 
 if ($data['nama'] == '') {
-    $errors['nama'] = "Please enter your full name.";
+    $ralat['nama'] = 'Sila isi nama penuh.';
 }
 
 if ($data['no_kp'] == '') {
-    $errors['no_kp'] = "Please enter your IC number.";
+    $ralat['no_kp'] = 'Sila isi nombor kad pengenalan.';
 } elseif (!ctype_digit($data['no_kp'])) {
-    $errors['no_kp'] = "IC number must contain digits only.";
+    $ralat['no_kp'] = 'Nombor kad pengenalan mestilah angka semata-mata.';
 } elseif (strlen($data['no_kp']) != 12) {
-    $errors['no_kp'] = "IC number must be exactly 12 digits.";
+    $ralat['no_kp'] = 'Nombor kad pengenalan mestilah 12 digit.';
 }
 
 if ($data['no_pendaftaran'] == '') {
-    $errors['no_pendaftaran'] = "Please enter your student registration number.";
+    $ralat['no_pendaftaran'] = 'Sila isi nombor pendaftaran pelajar.';
 }
 
 if ($data['kelas'] == '') {
-    $errors['kelas'] = "Please enter your class.";
+    $ralat['kelas'] = 'Sila isi kelas.';
 }
 
 if ($data['email'] == '') {
-    $errors['email'] = "Please enter your email.";
+    $ralat['email'] = 'Sila isi e-mel.';
 } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-    $errors['email'] = "Please enter a valid email address.";
+    $ralat['email'] = 'E-mel anda tidak lengkap.';
 }
 
 if ($data['no_telefon'] == '') {
-    $errors['no_telefon'] = "Please enter your phone number.";
+    $ralat['no_telefon'] = 'Sila isi nombor telefon.';
 } elseif (!ctype_digit($data['no_telefon'])) {
-    $errors['no_telefon'] = "Phone number must contain digits only.";
+    $ralat['no_telefon'] = 'Nombor telefon mestilah angka semata-mata.';
 }
 
 if (!in_array($data['jenis_kenderaan'], ['Motosikal', 'Kereta'], true)) {
-    $errors['jenis_kenderaan'] = "Please select your vehicle type.";
+    $ralat['jenis_kenderaan'] = 'Sila pilih jenis kenderaan.';
 }
 
 if ($data['no_pendaftaran_kenderaan'] == '') {
-    $errors['no_pendaftaran_kenderaan'] = "Please enter vehicle registration number.";
+    $ralat['no_pendaftaran_kenderaan'] = 'Sila isi nombor pendaftaran kenderaan.';
 }
 
 if ($data['model_kenderaan'] == '') {
-    $errors['model_kenderaan'] = "Please enter vehicle model.";
+    $ralat['model_kenderaan'] = 'Sila isi model kenderaan.';
 }
 
 if ($data['warna_kenderaan'] == '') {
-    $errors['warna_kenderaan'] = "Please enter vehicle colour.";
+    $ralat['warna_kenderaan'] = 'Sila isi warna kenderaan.';
 }
 
 if ($data['sebab_permohonan'] == '') {
-    $errors['sebab_permohonan'] = "Please enter application reason.";
+    $ralat['sebab_permohonan'] = 'Sila isi sebab permohonan.';
 }
 
+// IF VALIDATION ERROR
+if (count($ralat) > 0) {
 
-// JIKA ADA ERROR
-if (!empty($errors)) {
-
-    $_SESSION['errors'] = $errors;
-    $_SESSION['old_input'] = $data;
+    $_SESSION['ralat'] = $ralat;
+    $_SESSION['lama'] = $data;
 
     if ($id > 0) {
         $_SESSION['edit_id'] = $id;
     }
 
-    $conn->close();
-
-    header("Location: " . ($id > 0 ? "index.php?edit=$id" : "index.php"));
-    exit();
+    header('Location: index.php');
+    exit;
 }
 
+// CONNECT DATABASE
+$conn = new mysqli(
+    $db_host,
+    $db_user,
+    $db_pass,
+    $db_nama
+);
 
-// UPDATE ATAU INSERT
+if ($conn->connect_error) {
+    die('Tidak dapat menyambung MySQL: ' . $conn->connect_error);
+}
+
+$conn->set_charset('utf8mb4');
+
+// INSERT OR UPDATE
 if ($id > 0) {
 
-    // UPDATE
     $sql = "UPDATE permohonan_pelekat SET
         nama = ?,
         no_kp = ?,
@@ -129,10 +138,6 @@ if ($id > 0) {
         WHERE id = ?";
 
     $stmt = $conn->prepare($sql);
-
-    if (!$stmt) {
-        die("SQL Error: " . $conn->error);
-    }
 
     $stmt->bind_param(
         "sssssssssssi",
@@ -152,7 +157,6 @@ if ($id > 0) {
 
 } else {
 
-    // INSERT
     $sql = "INSERT INTO permohonan_pelekat
     (
         nama,
@@ -171,10 +175,6 @@ if ($id > 0) {
 
     $stmt = $conn->prepare($sql);
 
-    if (!$stmt) {
-        die("SQL Error: " . $conn->error);
-    }
-
     $stmt->bind_param(
         "sssssssssss",
         $data['nama'],
@@ -189,54 +189,36 @@ if ($id > 0) {
         $data['warna_kenderaan'],
         $data['sebab_permohonan']
     );
-
 }
 
-
-// JALANKAN QUERY
+// EXECUTE QUERY
 if ($stmt->execute()) {
 
-    // SESSION
+    // SAVE SESSION
     $_SESSION['permohonan_pelekat'] = $data;
 
-    // COOKIES - 5 MINIT
-    $expiry = time() + 60;
-
+    // SAVE COOKIES
     setcookie(
-        "permohonan_pelekat",
+        'permohonan_pelekat',
         json_encode($data),
-        $expiry,
-        "/",
-        "",
-        false,
-        true
+        time() + $tempoh_cookie,
+        '/'
     );
 
-    // COOKIE EXPIRY INFORMATION - 24 JAM
-    setcookie(
-        "permohonan_pelekat_expiry",
-        $expiry,
-        time() + 86400,
-        "/",
-        "",
-        false,
-        true
-    );
-
-    unset($_SESSION['errors']);
-    unset($_SESSION['old_input']);
+    unset($_SESSION['ralat']);
+    unset($_SESSION['lama']);
     unset($_SESSION['edit_id']);
 
     $stmt->close();
     $conn->close();
 
-    header("Location: index.php?view=mysql");
-    exit();
+    // REDIRECT
+    header('Location: index.php?sumber=session');
+    exit;
 
 } else {
 
-    echo "Error: " . $stmt->error;
-
+    die('Gagal menyimpan data: ' . $stmt->error);
 }
 
 $stmt->close();

@@ -1,171 +1,131 @@
 <?php
+
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 
-$conn = new mysqli("localhost", "root", "", "db_pelekat_kenderaan");
+// DATABASE CONNECTION
+$db_host = 'localhost';
+$db_user = 'root';
+$db_pass = '';
+$db_nama = 'db_pelekat_kenderaan';
 
-if ($conn->connect_error) {
-    die("Database connection failed: " . $conn->connect_error);
-}
+// SUMBER DATA
+$sumber = $_GET['sumber'] ?? 'session';
 
-$view = $_GET['view'] ?? '';
-$data = [];
-$errors = [];
-$applicants = [];
-$editMode = false;
+// INITIAL DATA
+$data = array(
+    'nama' => '',
+    'no_kp' => '',
+    'no_pendaftaran' => '',
+    'kelas' => '',
+    'email' => '',
+    'no_telefon' => '',
+    'jenis_kenderaan' => '',
+    'no_pendaftaran_kenderaan' => '',
+    'model_kenderaan' => '',
+    'warna_kenderaan' => '',
+    'sebab_permohonan' => ''
+);
+
+$ralat = array();
 $editId = 0;
 
-$cookieStatus = "Tiada data Cookies";
-$cookieExpiry = "Tidak tersedia";
-
 // SESSION
-if ($view == 'session') {
+if (isset($_SESSION['ralat'])) {
 
-    $data = $_SESSION['permohonan_pelekat'] ?? [];
+    $ralat = $_SESSION['ralat'];
+    $data = $_SESSION['lama'];
 
-}
+    unset($_SESSION['ralat']);
+    unset($_SESSION['lama']);
+
+    if (isset($_SESSION['edit_id'])) {
+        $editId = $_SESSION['edit_id'];
+        unset($_SESSION['edit_id']);
+    }
+
+} elseif ($sumber == 'session') {
+
+    if (isset($_SESSION['permohonan_pelekat'])) {
+        $data = $_SESSION['permohonan_pelekat'];
+    }
 
 // COOKIES
-elseif ($view == 'cookies') {
-
-    $expiry = $_COOKIE['permohonan_pelekat_expiry'] ?? '';
+} elseif ($sumber == 'cookies') {
 
     if (isset($_COOKIE['permohonan_pelekat'])) {
 
-        $data = json_decode(
-            $_COOKIE['permohonan_pelekat'],
-            true
-        ) ?? [];
+        $c = json_decode($_COOKIE['permohonan_pelekat'], true);
 
-        if ($expiry != '') {
-
-            $cookieExpiry = date(
-                "d/m/Y h:i:s A",
-                (int)$expiry
-            );
-
-            $cookieStatus = time() < (int)$expiry
-                ? "Aktif"
-                : "Tamat Tempoh";
-
-        } else {
-
-            $cookieStatus = "Tempoh tidak direkodkan";
-
-        }
-
-    } else {
-
-        if ($expiry != '') {
-
-            $cookieExpiry = date(
-                "d/m/Y h:i:s A",
-                (int)$expiry
-            );
-
-            $cookieStatus = time() >= (int)$expiry
-                ? "Tamat Tempoh"
-                : "Data Cookies tidak dijumpai";
-
+        if (is_array($c)) {
+            $data = $c;
         }
     }
-}
 
-// MYSQL - PAPAR SENARAI PEMOHON
-elseif ($view == 'mysql') {
+// MYSQL
+} elseif ($sumber == 'mysql') {
 
-    $sql = "SELECT * FROM permohonan_pelekat ORDER BY id DESC";
-
-    $result = $conn->query($sql);
-
-    if ($result) {
-
-        while ($row = $result->fetch_assoc()) {
-            $applicants[] = $row;
-        }
-
-    }
-}
-
-// EDIT REKOD
-if (isset($_GET['edit'])) {
-
-    $editId = (int)$_GET['edit'];
-
-    $stmt = $conn->prepare(
-        "SELECT * FROM permohonan_pelekat WHERE id = ?"
+    $db = @mysqli_connect(
+        $db_host,
+        $db_user,
+        $db_pass,
+        $db_nama
     );
 
-    $stmt->bind_param("i", $editId);
-    $stmt->execute();
+    if ($db) {
 
-    $result = $stmt->get_result();
+        mysqli_set_charset($db, 'utf8mb4');
 
-    if ($result->num_rows > 0) {
+        $hasil = mysqli_query(
+            $db,
+            "SELECT * FROM permohonan_pelekat ORDER BY id DESC LIMIT 1"
+        );
 
-        $data = $result->fetch_assoc();
-        $editMode = true;
+        if ($hasil) {
 
+            $baris = mysqli_fetch_assoc($hasil);
+
+            if ($baris) {
+                $data = $baris;
+                $editId = (int)$baris['id'];
+            }
+        }
+
+        mysqli_close($db);
     }
-
-    $stmt->close();
 }
 
-// ERROR VALIDATION
-if (isset($_SESSION['errors'])) {
-
-    $errors = $_SESSION['errors'];
-
-    unset($_SESSION['errors']);
-
+// HTML ESCAPING
+function h($teks) {
+    return htmlspecialchars($teks ?? '', ENT_QUOTES, 'UTF-8');
 }
 
-// INPUT LAMA
-if (isset($_SESSION['old_input'])) {
+// VALIDATION STYLE
+function salah($nama) {
+    global $ralat;
 
-    $data = $_SESSION['old_input'];
-
-    unset($_SESSION['old_input']);
-
+    return isset($ralat[$nama]) ? ' is-invalid' : '';
 }
 
-// KEKALKAN ID SEMASA EDIT JIKA VALIDASI GAGAL
-if (isset($_SESSION['edit_id'])) {
+// ERROR MESSAGE
+function mesej($nama) {
+    global $ralat;
 
-    $editId = (int)$_SESSION['edit_id'];
-
-    $editMode = true;
-
-    unset($_SESSION['edit_id']);
-
-}
-
-$conn->close();
-
-// PAPAR NILAI INPUT
-function value($field, $data)
-{
-    return htmlspecialchars(
-        $data[$field] ?? '',
-        ENT_QUOTES,
-        'UTF-8'
-    );
-}
-
-// PAPAR ERROR
-function errorMessage($field, $errors)
-{
-    if (isset($errors[$field])) {
-
-        return '<div class="text-danger small mt-1">' .
-            htmlspecialchars($errors[$field], ENT_QUOTES, 'UTF-8') .
+    if (isset($ralat[$nama])) {
+        echo '<div class="invalid-feedback d-block">'
+            . h($ralat[$nama]) .
             '</div>';
-
     }
-
-    return '';
 }
 
-// PAPAR INTERFACE
+// ACTIVE BUTTON
+function aktif($a, $b) {
+    return $a == $b ? 'btn-primary' : 'btn-outline-primary';
+}
+
+// LOAD INTERFACE
 require 'borang.view.php';
 
 ?>
